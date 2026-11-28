@@ -43,10 +43,10 @@ public class ItemClientTest
     public async Task Get_GivenRequest_SendsFieldsAsQuery()
     {
         //Act
-        await _client.Get(new ItemGetRequest { CustomerId = Id });
+        await _client.Get(new ItemGetRequest { SellerId = Id, CustomerId = Id });
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}?CustomerId={Id}&Page=1&PageSize=p25");
+        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}?SellerId={Id}&CustomerId={Id}&Page=1&PageSize=p25");
     }
 
     [Fact]
@@ -80,15 +80,45 @@ public class ItemClientTest
     }
 
     [Fact]
+    public async Task GetVersions_GivenIdAndCustomer_SendsCustomerAsQuery()
+    {
+        //Act
+        await _client.GetVersions(Id, Id);
+
+        //Assert
+        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}/{Id}/versions?CustomerId={Id}");
+    }
+
+    [Fact]
+    public async Task SetCustomer_GivenIdsAndPrice_PutsToCustomerUrl()
+    {
+        //Act
+        await _client.SetCustomer(Id, Id, new ItemCustomerRequest { Price = 45m });
+
+        //Assert
+        _handler.ShouldHaveSent(HttpMethod.Put, $"{ItemResource}/{Id}/customers/{Id}", "{\"Price\":45.0}");
+    }
+
+    [Fact]
+    public async Task RemoveCustomer_GivenIds_DeletesCustomerUrl()
+    {
+        //Act
+        await _client.RemoveCustomer(Id, Id);
+
+        //Assert
+        _handler.ShouldHaveSent(HttpMethod.Delete, $"{ItemResource}/{Id}/customers/{Id}");
+    }
+
+    [Fact]
     public async Task GetVersions_GivenResponse_ReturnsVersions()
     {
         //Arrange
         var expected = new ItemVersionListResponse
         {
             ItemId = Id,
-            Versions = [new ItemVersionResponse { Version = 2, Name = "Iron throne", Price = 60m, ChangedDate = new DateTime(2026, 11, 10, 14, 30, 0, DateTimeKind.Utc) }]
+            Versions = [new ItemVersionResponse { Version = 2, Name = "Iron throne", Price = 60m, ChangedDate = new DateTime(2026, 11, 10, 14, 30, 0, DateTimeKind.Utc), CustomerId = Id }]
         };
-        _handler.ResponseBody = $"{{\"itemId\":\"{Id}\",\"versions\":[{{\"version\":2,\"name\":\"Iron throne\",\"price\":60,\"changedDate\":\"2026-11-10T14:30:00Z\"}}]}}";
+        _handler.ResponseBody = $"{{\"itemId\":\"{Id}\",\"versions\":[{{\"version\":2,\"name\":\"Iron throne\",\"price\":60,\"changedDate\":\"2026-11-10T14:30:00Z\",\"customerId\":\"{Id}\"}}]}}";
 
         //Act
         ItemVersionListResponse result = await _client.GetVersions(Id);
@@ -101,8 +131,18 @@ public class ItemClientTest
     public async Task Get_GivenId_ReturnsItemWithVersion()
     {
         //Arrange
-        var expected = new ItemResponse { Id = Id, CustomerId = Id, Name = "Iron throne", Price = 60m, Quantity = 1m, Version = 2 };
-        _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"customerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2}}";
+        var expected = new ItemResponse
+        {
+            Id = Id,
+            SellerId = Id,
+            Name = "Iron throne",
+            Price = 60m,
+            Quantity = 1m,
+            Version = 2,
+            CustomersOnly = true,
+            Customers = [new ItemCustomerResponse { CustomerId = Id, Price = 45m }]
+        };
+        _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"sellerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2,\"customersOnly\":true,\"customers\":[{{\"customerId\":\"{Id}\",\"price\":45}}]}}";
 
         //Act
         ItemResponse result = await _client.Get(Id);
@@ -115,10 +155,10 @@ public class ItemClientTest
     public async Task Add_GivenRequest_PostsJson()
     {
         //Act
-        await _client.Add(new ItemAddRequest { Name = "n", CustomerId = Id });
+        await _client.Add(new ItemAddRequest { Name = "n", SellerId = Id, CustomersOnly = true });
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Post, ItemResource, $"{{\"Name\":\"n\",\"Price\":0.0,\"CustomerId\":\"{Id}\",\"Quantity\":0.0}}");
+        _handler.ShouldHaveSent(HttpMethod.Post, ItemResource, $"{{\"Name\":\"n\",\"Price\":0.0,\"SellerId\":\"{Id}\",\"Quantity\":0.0,\"CustomersOnly\":true}}");
     }
 
     [Fact]
