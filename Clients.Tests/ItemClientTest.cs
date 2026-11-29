@@ -79,34 +79,37 @@ public class ItemClientTest
         _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}/{Id}/versions");
     }
 
+    // A customer id other than the item id, so a swapped pair sends a URL the tests reject
+    private static readonly Guid CustomerId = Guid.Parse("99999999-8888-7777-6666-555555555555");
+
     [Fact]
     public async Task GetVersions_GivenIdAndCustomer_SendsCustomerAsQuery()
     {
         //Act
-        await _client.GetVersions(Id, Id);
+        await _client.GetVersions(Id, CustomerId);
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}/{Id}/versions?CustomerId={Id}");
+        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}/{Id}/versions?CustomerId={CustomerId}");
     }
 
     [Fact]
     public async Task SetCustomer_GivenIdsAndPrice_PutsToCustomerUrl()
     {
         //Act
-        await _client.SetCustomer(Id, Id, new ItemCustomerRequest { Price = 45m });
+        await _client.SetCustomer(Id, CustomerId, new ItemCustomerRequest { Price = 45m });
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Put, $"{ItemResource}/{Id}/customers/{Id}", "{\"Price\":45.0}");
+        _handler.ShouldHaveSent(HttpMethod.Put, $"{ItemResource}/{Id}/customers/{CustomerId}", "{\"Price\":45.0}");
     }
 
     [Fact]
     public async Task RemoveCustomer_GivenIds_DeletesCustomerUrl()
     {
         //Act
-        await _client.RemoveCustomer(Id, Id);
+        await _client.RemoveCustomer(Id, CustomerId);
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Delete, $"{ItemResource}/{Id}/customers/{Id}");
+        _handler.ShouldHaveSent(HttpMethod.Delete, $"{ItemResource}/{Id}/customers/{CustomerId}");
     }
 
     [Fact]
