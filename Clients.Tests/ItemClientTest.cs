@@ -143,9 +143,9 @@ public class ItemClientTest
             Quantity = 1m,
             Version = 2,
             CustomersOnly = true,
-            Customers = [new ItemCustomerResponse { CustomerId = Id, Price = 45m }]
+            Customers = [new ItemCustomerResponse { CustomerId = Id, Price = 45m, Prices = [new ItemCustomerPriceResponse { Version = 1, Price = 40m }, new ItemCustomerPriceResponse { Version = 2, Price = 45m }] }]
         };
-        _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"sellerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2,\"customersOnly\":true,\"customers\":[{{\"customerId\":\"{Id}\",\"price\":45}}]}}";
+        _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"sellerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2,\"customersOnly\":true,\"customers\":[{{\"customerId\":\"{Id}\",\"price\":45,\"prices\":[{{\"version\":1,\"price\":40}},{{\"version\":2,\"price\":45}}]}}]}}";
 
         //Act
         ItemResponse result = await _client.Get(Id);
