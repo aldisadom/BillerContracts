@@ -44,6 +44,21 @@ public class ItemClient : IItemClient
         return await _httpClient.GetAsync<ItemVersionListResponse>($"{id}/versions");
     }
 
+    public async Task<ItemVersionListResponse> GetVersions(Guid id, Guid customerId)
+    {
+        return await _httpClient.GetAsync<ItemVersionListResponse>($"{id}/versions", new Dictionary<string, string> { ["CustomerId"] = $"{customerId}" });
+    }
+
+    public async Task SetCustomer(Guid id, Guid customerId, ItemCustomerRequest request)
+    {
+        await _httpClient.PutAsync($"{id}/customers/{customerId}", request);
+    }
+
+    public async Task RemoveCustomer(Guid id, Guid customerId)
+    {
+        await _httpClient.DeleteAsync($"{id}/customers/{customerId}");
+    }
+
     public async Task<AddResponse> Add(ItemAddRequest item)
     {
         return await _httpClient.PostAsync<ItemAddRequest, AddResponse>(string.Empty, item);

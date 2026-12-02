@@ -13,5 +13,8 @@ public interface IItemClient
     Task<ItemResponse> Get(Guid id);
     Task<ItemResponse> Get(Guid id, int version);
     Task<ItemVersionListResponse> GetVersions(Guid id);
+    Task<ItemVersionListResponse> GetVersions(Guid id, Guid customerId);
+    Task RemoveCustomer(Guid id, Guid customerId);
+    Task SetCustomer(Guid id, Guid customerId, ItemCustomerRequest request);
     Task Update(ItemUpdateRequest item);
 }

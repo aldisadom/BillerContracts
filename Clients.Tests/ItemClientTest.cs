@@ -43,10 +43,10 @@ public class ItemClientTest
     public async Task Get_GivenRequest_SendsFieldsAsQuery()
     {
         //Act
-        await _client.Get(new ItemGetRequest { CustomerId = Id });
+        await _client.Get(new ItemGetRequest { SellerId = Id, CustomerId = Id });
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}?CustomerId={Id}&Page=1&PageSize=p25");
+        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}?SellerId={Id}&CustomerId={Id}&Page=1&PageSize=p25");
     }
 
     [Fact]
@@ -79,6 +79,39 @@ public class ItemClientTest
         _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}/{Id}/versions");
     }
 
+    // A customer id other than the item id, so a swapped pair sends a URL the tests reject
+    private static readonly Guid CustomerId = Guid.Parse("99999999-8888-7777-6666-555555555555");
+
+    [Fact]
+    public async Task GetVersions_GivenIdAndCustomer_SendsCustomerAsQuery()
+    {
+        //Act
+        await _client.GetVersions(Id, CustomerId);
+
+        //Assert
+        _handler.ShouldHaveSent(HttpMethod.Get, $"{ItemResource}/{Id}/versions?CustomerId={CustomerId}");
+    }
+
+    [Fact]
+    public async Task SetCustomer_GivenIdsAndPrice_PutsToCustomerUrl()
+    {
+        //Act
+        await _client.SetCustomer(Id, CustomerId, new ItemCustomerRequest { Price = 45m });
+
+        //Assert
+        _handler.ShouldHaveSent(HttpMethod.Put, $"{ItemResource}/{Id}/customers/{CustomerId}", "{\"Price\":45.0}");
+    }
+
+    [Fact]
+    public async Task RemoveCustomer_GivenIds_DeletesCustomerUrl()
+    {
+        //Act
+        await _client.RemoveCustomer(Id, CustomerId);
+
+        //Assert
+        _handler.ShouldHaveSent(HttpMethod.Delete, $"{ItemResource}/{Id}/customers/{CustomerId}");
+    }
+
     [Fact]
     public async Task GetVersions_GivenResponse_ReturnsVersions()
     {
@@ -101,8 +134,18 @@ public class ItemClientTest
     public async Task Get_GivenId_ReturnsItemWithVersion()
     {
         //Arrange
-        var expected = new ItemResponse { Id = Id, CustomerId = Id, Name = "Iron throne", Price = 60m, Quantity = 1m, Version = 2 };
-        _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"customerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2}}";
+        var expected = new ItemResponse
+        {
+            Id = Id,
+            SellerId = Id,
+            Name = "Iron throne",
+            Price = 60m,
+            Quantity = 1m,
+            Version = 2,
+            CustomersOnly = true,
+            Customers = [new ItemCustomerResponse { CustomerId = Id, Price = 45m, Prices = [new ItemCustomerPriceResponse { Version = 1, Price = 40m }, new ItemCustomerPriceResponse { Version = 2, Price = 45m }] }]
+        };
+        _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"sellerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2,\"customersOnly\":true,\"customers\":[{{\"customerId\":\"{Id}\",\"price\":45,\"prices\":[{{\"version\":1,\"price\":40}},{{\"version\":2,\"price\":45}}]}}]}}";
 
         //Act
         ItemResponse result = await _client.Get(Id);
@@ -115,10 +158,10 @@ public class ItemClientTest
     public async Task Add_GivenRequest_PostsJson()
     {
         //Act
-        await _client.Add(new ItemAddRequest { Name = "n", CustomerId = Id });
+        await _client.Add(new ItemAddRequest { Name = "n", SellerId = Id, CustomersOnly = true });
 
         //Assert
-        _handler.ShouldHaveSent(HttpMethod.Post, ItemResource, $"{{\"Name\":\"n\",\"Price\":0.0,\"CustomerId\":\"{Id}\",\"Quantity\":0.0}}");
+        _handler.ShouldHaveSent(HttpMethod.Post, ItemResource, $"{{\"Name\":\"n\",\"Price\":0.0,\"SellerId\":\"{Id}\",\"Quantity\":0.0,\"CustomersOnly\":true}}");
     }
 
     [Fact]
