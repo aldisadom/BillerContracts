@@ -124,10 +124,10 @@ public class ItemClientTest
         _handler.ResponseBody = $"{{\"itemId\":\"{Id}\",\"versions\":[{{\"version\":2,\"name\":\"Iron throne\",\"price\":60,\"changedDate\":\"2026-11-10T14:30:00Z\"}}]}}";
 
         //Act
-        ItemVersionListResponse result = await _client.GetVersions(Id);
+        ItemVersionListResponse itemVersionListResponse = await _client.GetVersions(Id);
 
         //Assert
-        result.Should().BeEquivalentTo(expected);
+        itemVersionListResponse.Should().BeEquivalentTo(expected);
     }
 
     [Fact]
@@ -148,10 +148,10 @@ public class ItemClientTest
         _handler.ResponseBody = $"{{\"id\":\"{Id}\",\"sellerId\":\"{Id}\",\"name\":\"Iron throne\",\"price\":60,\"quantity\":1,\"version\":2,\"customersOnly\":true,\"customers\":[{{\"customerId\":\"{Id}\",\"price\":45,\"prices\":[{{\"version\":1,\"price\":40}},{{\"version\":2,\"price\":45}}]}}]}}";
 
         //Act
-        ItemResponse result = await _client.Get(Id);
+        ItemResponse itemResponse = await _client.Get(Id);
 
         //Assert
-        result.Should().BeEquivalentTo(expected);
+        itemResponse.Should().BeEquivalentTo(expected);
     }
 
     [Fact]

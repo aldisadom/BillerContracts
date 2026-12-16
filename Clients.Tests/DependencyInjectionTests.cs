@@ -39,14 +39,14 @@ public class DependencyInjectionTests
         var services = new ServiceCollection();
 
         // Act
-        var result = services.AddBillerClients(configuration);
+        var returnedServices = services.AddBillerClients(configuration);
         using var serviceProvider = services.BuildServiceProvider();
         using var scope = serviceProvider.CreateScope();
 
         // Assert
         using var _ = new AssertionScope();
 
-        result.Should().BeSameAs(services);
+        returnedServices.Should().BeSameAs(services);
         scope.ServiceProvider.GetRequiredService<IOptions<ClientsOptions>>().Value.Should().BeEquivalentTo(new ClientsOptions
         {
             UserUrl = "https://api.test/users",

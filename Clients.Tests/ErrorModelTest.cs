@@ -19,9 +19,9 @@ public class ErrorModelTest
         ErrorModel error = new(message, extendedMessage, statusCode);
 
         //Act
-        string result = error.ToString();
+        string errorText = error.ToString();
 
         //Assert
-        result.Should().Be(expected);
+        errorText.Should().Be(expected);
     }
 }

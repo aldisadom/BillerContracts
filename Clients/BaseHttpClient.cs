@@ -100,14 +100,14 @@ public class BaseHttpClient
         if (!response.IsSuccessStatusCode)
             await ReadBodyAsync(response);
 
-        var result = new FileDownloadResponse
+        var fileDownload = new FileDownloadResponse
         {
             Content = await response.Content.ReadAsStreamAsync(),
             ContentType = response.Content.Headers.ContentType?.ToString()
         };
 
         if (response.Content.Headers.ContentDisposition != null)
-            result.FileName = response.Content.Headers.ContentDisposition.FileName?.Trim('"');
+            fileDownload.FileName = response.Content.Headers.ContentDisposition.FileName?.Trim('"');
 
         else if (response.Content.Headers.TryGetValues("Content-Disposition", out var values))
         {
@@ -117,11 +117,11 @@ public class BaseHttpClient
                 var fileNamePart = "filename=";
                 var idx = disposition.IndexOf(fileNamePart, StringComparison.OrdinalIgnoreCase);
                 if (idx >= 0)
-                    result.FileName = disposition.Substring(idx + fileNamePart.Length).Trim('"');
+                    fileDownload.FileName = disposition.Substring(idx + fileNamePart.Length).Trim('"');
             }
         }
 
-        return result;
+        return fileDownload;
     }
 
     private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string endpoint, Dictionary<string, string>? queryParameters,
