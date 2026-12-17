@@ -68,10 +68,10 @@ public class InvoiceClientTest
         _handler.ResponseBody = $"{{\"items\":[{{\"id\":\"{Id}\",\"name\":\"Iron throne\",\"price\":50,\"quantity\":2,\"comments\":\"c\",\"version\":3}}]}}";
 
         //Act
-        InvoiceResponse result = await _client.Get(Id);
+        InvoiceResponse invoiceResponse = await _client.Get(Id);
 
         //Assert
-        result.Items.Should().ContainSingle().Which.Should().BeEquivalentTo(expected);
+        invoiceResponse.Items.Should().ContainSingle().Which.Should().BeEquivalentTo(expected);
     }
 
     [Fact]

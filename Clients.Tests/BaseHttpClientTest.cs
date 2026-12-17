@@ -38,20 +38,20 @@ public class BaseHttpClientTest
     public void GenerateUrl_GivenNoQueryParameters_ReturnsBaseWithEndpoint()
     {
         //Act
-        Uri result = _client.GenerateUrl(_endpoint);
+        Uri url = _client.GenerateUrl(_endpoint);
 
         //Assert
-        result.Should().Be(new Uri($"{_urlBase}/{_endpoint}"));
+        url.Should().Be(new Uri($"{_urlBase}/{_endpoint}"));
     }
 
     [Fact]
     public void GenerateUrl_GivenEmptyQueryParameters_ReturnsBaseWithEndpoint()
     {
         //Act
-        Uri result = _client.GenerateUrl(_endpoint, []);
+        Uri url = _client.GenerateUrl(_endpoint, []);
 
         //Assert
-        result.Should().Be(new Uri($"{_urlBase}/{_endpoint}"));
+        url.Should().Be(new Uri($"{_urlBase}/{_endpoint}"));
     }
 
     [Fact]
@@ -61,10 +61,10 @@ public class BaseHttpClientTest
         var client = new BaseHttpClient(_handler.CreateFactory(), "https://api.test/v1/items");
 
         //Act
-        Uri result = client.GenerateUrl(string.Empty, new Dictionary<string, string> { ["page"] = "2" });
+        Uri url = client.GenerateUrl(string.Empty, new Dictionary<string, string> { ["page"] = "2" });
 
         //Assert
-        result.AbsoluteUri.Should().Be("https://api.test/v1/items?page=2");
+        url.AbsoluteUri.Should().Be("https://api.test/v1/items?page=2");
     }
 
     [Fact]
@@ -89,10 +89,10 @@ public class BaseHttpClientTest
         var query = new Dictionary<string, string> { ["name"] = "a b&c", ["page"] = "2" };
 
         //Act
-        Uri result = _client.GenerateUrl(_endpoint, query);
+        Uri url = _client.GenerateUrl(_endpoint, query);
 
         //Assert
-        result.AbsoluteUri.Should().Be($"{_urlBase}/{_endpoint}?name=a%20b%26c&page=2");
+        url.AbsoluteUri.Should().Be($"{_urlBase}/{_endpoint}?name=a%20b%26c&page=2");
     }
 
     [Fact]
@@ -109,10 +109,10 @@ public class BaseHttpClientTest
         };
 
         //Act
-        Dictionary<string, string> result = BaseHttpClient.GenerateQueryFromData(data);
+        Dictionary<string, string> queryParameters = BaseHttpClient.GenerateQueryFromData(data);
 
         //Assert
-        result.Should().BeEquivalentTo(new Dictionary<string, string>
+        queryParameters.Should().BeEquivalentTo(new Dictionary<string, string>
         {
             ["Id"] = "4f7d3a2e-1b2c-4d5e-8f90-123456789abc",
             ["Date"] = "2026-01-31",
@@ -126,10 +126,10 @@ public class BaseHttpClientTest
     public void GenerateQueryFromData_GivenNull_ReturnsEmpty()
     {
         //Act
-        Dictionary<string, string> result = BaseHttpClient.GenerateQueryFromData<QueryData?>(null);
+        Dictionary<string, string> queryParameters = BaseHttpClient.GenerateQueryFromData<QueryData?>(null);
 
         //Assert
-        result.Should().BeEmpty();
+        queryParameters.Should().BeEmpty();
     }
 
     [Fact]
@@ -168,12 +168,12 @@ public class BaseHttpClientTest
         _handler.ResponseBody = JsonConvert.SerializeObject(expected);
 
         //Act
-        TestData result = await _client.GetAsync<TestData>(_endpoint,
+        TestData testData = await _client.GetAsync<TestData>(_endpoint,
             new Dictionary<string, string> { ["id"] = "1" },
             new Dictionary<string, string> { ["X-Api-Key"] = "secret" });
 
         //Assert
-        result.Should().BeEquivalentTo(expected);
+        testData.Should().BeEquivalentTo(expected);
         _handler.LastRequest.Method.Should().Be(HttpMethod.Get);
         _handler.LastRequest.RequestUri!.AbsoluteUri.Should().Be($"{_urlBase}/{_endpoint}?id=1");
         _handler.LastRequest.Headers.GetValues("X-Api-Key").Should().ContainSingle().Which.Should().Be("secret");
@@ -189,10 +189,10 @@ public class BaseHttpClientTest
         _handler.ResponseBody = "{\"Id\":7}";
 
         //Act
-        var result = await _client.PostAsync<TestData, Dictionary<string, int>>(_endpoint, data);
+        var responseBody = await _client.PostAsync<TestData, Dictionary<string, int>>(_endpoint, data);
 
         //Assert
-        result.Should().ContainKey("Id").WhoseValue.Should().Be(7);
+        responseBody.Should().ContainKey("Id").WhoseValue.Should().Be(7);
         _handler.LastRequest.Method.Should().Be(HttpMethod.Post);
         _handler.LastRequest.Content!.Headers.ContentType!.MediaType.Should().Be("application/json");
         JsonConvert.DeserializeObject<TestData>(_handler.LastBody!).Should().BeEquivalentTo(data);
@@ -384,12 +384,12 @@ public class BaseHttpClientTest
         var data = new QueryData { Page = 1 };
 
         //Act
-        FileDownloadResponse result = await _client.PostFileDownloadAsync(_endpoint, data);
+        FileDownloadResponse fileDownload = await _client.PostFileDownloadAsync(_endpoint, data);
 
         //Assert
-        result.FileName.Should().Be("invoice.pdf");
-        result.ContentType.Should().Be("application/pdf");
-        new StreamReader(result.Content).ReadToEnd().Should().Be("%PDF");
+        fileDownload.FileName.Should().Be("invoice.pdf");
+        fileDownload.ContentType.Should().Be("application/pdf");
+        new StreamReader(fileDownload.Content).ReadToEnd().Should().Be("%PDF");
         _handler.LastRequest.Method.Should().Be(HttpMethod.Post);
         _handler.LastRequest.RequestUri!.Query.Should().Contain("Page=1");
         _handler.LastBody.Should().BeNull();
@@ -402,11 +402,11 @@ public class BaseHttpClientTest
         _handler.ResponseBody = "%PDF";
 
         //Act
-        FileDownloadResponse result = await _client.PostFileDownloadAsync(_endpoint, new QueryData());
+        FileDownloadResponse fileDownload = await _client.PostFileDownloadAsync(_endpoint, new QueryData());
 
         //Assert
-        result.FileName.Should().BeNull();
-        new StreamReader(result.Content).ReadToEnd().Should().Be("%PDF");
+        fileDownload.FileName.Should().BeNull();
+        new StreamReader(fileDownload.Content).ReadToEnd().Should().Be("%PDF");
     }
 
     [Fact]
